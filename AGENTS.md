@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,11 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Application architecture
+
+- Keep subscription calculations and preview fixtures in a browser-safe domain module so a future persistent repository can reuse the same rules.
+- Keep preview subscriptions and preferences in a root React provider across navigation, without browser persistence, so sample data is never presented as permanently saved.
+- Use separate content routes with a shared workspace presentation and route-specific metadata so every navigation destination is directly accessible.

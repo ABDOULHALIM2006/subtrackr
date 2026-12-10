@@ -1,0 +1,133 @@
+export const categories = [
+  "Streaming",
+  "Musique",
+  "Logiciels",
+  "Jeux vidéo",
+  "Productivité",
+  "Autre",
+] as const;
+export type Subscription = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  currency: string;
+  frequency: "weekly" | "monthly" | "yearly";
+  renewal: string;
+  description: string;
+  created: string;
+};
+export const frequencyLabels = { weekly: "semaine", monthly: "mois", yearly: "an" };
+export function monthlyPrice(s: Subscription) {
+  return s.frequency === "weekly"
+    ? (s.price * 52) / 12
+    : s.frequency === "yearly"
+      ? s.price / 12
+      : s.price;
+}
+export function money(value: number, currency = "EUR") {
+  return new Intl.NumberFormat("fr-FR", { style: "currency", currency }).format(value);
+}
+export function daysUntil(date: string, today = new Date()) {
+  return Math.ceil(
+    (new Date(`${date}T00:00:00`).getTime() -
+      new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()) /
+      86400000,
+  );
+}
+export function dateLabel(date: string) {
+  return new Date(`${date}T12:00:00`).toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "short",
+  });
+}
+export const sampleSubscriptions: Subscription[] = [
+  {
+    id: "1",
+    name: "Netflix",
+    category: "Streaming",
+    price: 13.49,
+    currency: "EUR",
+    frequency: "monthly",
+    renewal: "2026-12-12",
+    description: "Forfait Standard",
+    created: "2026-12-09",
+  },
+  {
+    id: "2",
+    name: "Spotify",
+    category: "Musique",
+    price: 11.12,
+    currency: "EUR",
+    frequency: "monthly",
+    renewal: "2026-12-14",
+    description: "Premium individuel",
+    created: "2026-12-08",
+  },
+  {
+    id: "3",
+    name: "Notion",
+    category: "Productivité",
+    price: 9.5,
+    currency: "EUR",
+    frequency: "monthly",
+    renewal: "2026-12-16",
+    description: "Forfait Plus",
+    created: "2026-12-07",
+  },
+  {
+    id: "4",
+    name: "Adobe Creative Cloud",
+    category: "Logiciels",
+    price: 23.99,
+    currency: "EUR",
+    frequency: "monthly",
+    renewal: "2026-12-20",
+    description: "Photographie et création",
+    created: "2026-12-06",
+  },
+  {
+    id: "5",
+    name: "Figma",
+    category: "Logiciels",
+    price: 15,
+    currency: "EUR",
+    frequency: "monthly",
+    renewal: "2026-12-22",
+    description: "Professional",
+    created: "2026-12-05",
+  },
+  {
+    id: "6",
+    name: "iCloud+",
+    category: "Autre",
+    price: 2.99,
+    currency: "EUR",
+    frequency: "monthly",
+    renewal: "2026-12-24",
+    description: "200 Go de stockage",
+    created: "2026-12-04",
+  },
+  {
+    id: "7",
+    name: "YouTube Premium",
+    category: "Streaming",
+    price: 12.99,
+    currency: "EUR",
+    frequency: "monthly",
+    renewal: "2026-12-27",
+    description: "Sans publicité",
+    created: "2026-12-03",
+  },
+  {
+    id: "8",
+    name: "Xbox Game Pass",
+    category: "Jeux vidéo",
+    price: 14.99,
+    currency: "EUR",
+    frequency: "monthly",
+    renewal: "2026-12-30",
+    description: "PC Game Pass",
+    created: "2026-12-02",
+  },
+];
