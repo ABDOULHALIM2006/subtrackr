@@ -17,6 +17,43 @@ export type Subscription = {
   description: string;
   created: string;
 };
+export type SubscriptionRow = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  currency: string;
+  frequency: string;
+  renewal_date: string;
+  description: string | null;
+  created_at: string | null;
+};
+export function fromRow(row: SubscriptionRow): Subscription {
+  const f = row.frequency;
+  return {
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    price: Number(row.price),
+    currency: row.currency,
+    frequency: f === "weekly" || f === "yearly" ? f : "monthly",
+    renewal: row.renewal_date,
+    description: row.description ?? "",
+    created: row.created_at ?? "",
+  };
+}
+export function toRow(s: Subscription, userId: string) {
+  return {
+    user_id: userId,
+    name: s.name,
+    category: s.category,
+    price: s.price,
+    currency: s.currency,
+    frequency: s.frequency,
+    renewal_date: s.renewal,
+    description: s.description,
+  };
+}
 export const frequencyLabels = { weekly: "semaine", monthly: "mois", yearly: "an" };
 export function monthlyPrice(s: Subscription) {
   return s.frequency === "weekly"

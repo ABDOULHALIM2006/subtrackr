@@ -34,5 +34,6 @@ use the editor.
 ## Application architecture
 
 - Keep subscription calculations and preview fixtures in a browser-safe domain module so a future persistent repository can reuse the same rules.
-- Keep preview subscriptions and preferences in a root React provider across navigation, without browser persistence, so sample data is never presented as permanently saved.
+- Subscriptions live in the user's Supabase table (column renewal_date) and are loaded/written by the root provider through the browser client; RLS (auth.uid() = user_id) is the security boundary, so never bypass it with the service role.
+- The root provider shows the French sign-in screen when no Supabase session exists, so every workspace page requires an account.
 - Use separate content routes with a shared workspace presentation and route-specific metadata so every navigation destination is directly accessible.

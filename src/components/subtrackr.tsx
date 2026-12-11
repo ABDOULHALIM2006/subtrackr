@@ -110,7 +110,7 @@ export function SubTrackr({ view }: { view: View }) {
           </span>
           <div className="min-w-0 flex-1">
             <div className="truncate text-xs font-bold">Espace personnel</div>
-            <div className="mt-1 text-[11px] text-muted-foreground">Compte de démonstration</div>
+            <div className="mt-1 truncate text-[11px] text-muted-foreground">{store.user.email}</div>
           </div>
           <ChevronDown size={14} />
         </div>
@@ -244,8 +244,7 @@ export function SubTrackr({ view }: { view: View }) {
           <div className="mb-6 flex items-center gap-2 text-[11px] text-muted-foreground">
             <FlaskConical size={14} />
             <span>
-              Aperçu avec données d’exemple. Vos modifications sont temporaires et disparaissent au
-              rechargement.
+              {store.loading ? "Chargement de vos abonnements…" : "Vos abonnements sont enregistrés dans votre compte."}
             </span>
           </div>
           {view === "dashboard" && (
@@ -472,7 +471,7 @@ export function SubTrackr({ view }: { view: View }) {
                 onSubmit={(e) => {
                   e.preventDefault();
                   store.setPreferences(settingsName.trim(), settingsCurrency);
-                  toast.success("Préférences mises à jour pour cet aperçu.");
+                  toast.success("Préférences mises à jour.");
                 }}
               >
                 <h2 className="text-sm font-bold">Profil et préférences</h2>
@@ -521,14 +520,13 @@ export function SubTrackr({ view }: { view: View }) {
                   <div>
                     <p className="text-sm font-semibold">{store.displayName}</p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Compte de démonstration · Sans connexion
+                      {store.user.email}
                     </p>
                   </div>
                 </div>
-                <p className="mt-5 text-xs leading-6 text-muted-foreground">
-                  La connexion, la sauvegarde permanente et la gestion du mot de passe ne sont pas
-                  encore activées dans cet aperçu.
-                </p>
+                <Button variant="outline" className="mt-5" onClick={() => void store.signOut()}>
+                  Se déconnecter
+                </Button>
               </section>
             </div>
           )}
@@ -554,8 +552,7 @@ export function SubTrackr({ view }: { view: View }) {
         <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-md">
           <DialogTitle>Supprimer cet abonnement ?</DialogTitle>
           <DialogDescription>
-            {deleting?.name} sera retiré de votre aperçu. Cette action est irréversible pour cette
-            visite.
+            {deleting?.name} sera définitivement supprimé de votre compte.
           </DialogDescription>
           <div className="mt-2 flex justify-end gap-2">
             <Button variant="outline" onClick={() => setDeleting(null)}>
@@ -563,11 +560,12 @@ export function SubTrackr({ view }: { view: View }) {
             </Button>
             <Button
               variant="destructive"
-              onClick={() => {
+              onClick={async () => {
                 if (!deleting) return;
-                store.remove(deleting.id);
+                const error = await store.remove(deleting.id);
                 setDeleting(null);
-                toast.success("Abonnement supprimé.");
+                if (error) toast.error(error);
+                else toast.success("Abonnement supprimé.");
               }}
             >
               Supprimer
@@ -793,7 +791,7 @@ function SubscriptionForm({
 }) {
   const { save, currency } = useSubscriptions();
   const item = editing && editing !== "new" ? editing : null;
-  function submit(e: FormEvent<HTMLFormElement>) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const name = String(data.get("name")).trim();
@@ -802,8 +800,8 @@ function SubscriptionForm({
     if (!Number.isFinite(price) || price <= 0) return;
     const frequency = data.get("frequency");
     if (frequency !== "weekly" && frequency !== "monthly" && frequency !== "yearly") return;
-    save({
-      id: item?.id ?? crypto.randomUUID(),
+    const error = await save({
+      id: item?.id ?? "",
       name,
       price,
       category: String(data.get("category")),
@@ -811,9 +809,13 @@ function SubscriptionForm({
       frequency,
       renewal: String(data.get("renewal")),
       description: String(data.get("description")).trim(),
-      created: item?.created ?? new Date().toISOString(),
-    });
-    toast.success(item ? "Abonnement mis à jour." : "Abonnement ajouté à votre aperçu.");
+      created: item?.created ?? "",
+    }, !item);
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    toast.success(item ? "Abonnement mis à jour." : "Abonnement ajouté.");
     onClose();
   }
   return (
