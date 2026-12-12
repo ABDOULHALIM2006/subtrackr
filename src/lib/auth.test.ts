@@ -37,4 +37,10 @@ describe("Supabase authentication errors", () => {
       "Trop de tentatives. Réessayez plus tard.",
     );
   });
+
+  it("explains that confirmation email delivery is temporarily limited", () => {
+    expect(authErrorMessage({ code: "over_email_send_rate_limit" })).toBe(
+      "L’envoi de l’e-mail de confirmation est temporairement limité. Réessayez plus tard.",
+    );
+  });
 });

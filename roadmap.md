@@ -6,4 +6,4 @@
 - [x] Verify calculations, CRUD flow and mobile layout.
 - [x] Add French authentication errors, dashboard redirect and sidebar sign-out.
 - [x] Verify incorrect credentials, sign-in, dashboard redirect, session persistence, private-page protection and sign-out with a real Supabase account.
-- [ ] Retest the sign-up form after Supabase's anti-abuse rate limit expires.
+- [ ] Complete a successful sign-up after Supabase's shared email limit expires, or configure an SMTP provider to remove that external blocker.

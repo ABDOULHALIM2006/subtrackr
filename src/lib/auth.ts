@@ -16,8 +16,9 @@ export function authErrorMessage(error: SupabaseAuthError): string {
     case "weak_password":
       return "Mot de passe trop court ou trop faible. Utilisez au moins 6 caractères.";
     case "over_request_rate_limit":
-    case "over_email_send_rate_limit":
       return "Trop de tentatives. Réessayez plus tard.";
+    case "over_email_send_rate_limit":
+      return "L’envoi de l’e-mail de confirmation est temporairement limité. Réessayez plus tard.";
     default:
       break;
   }
