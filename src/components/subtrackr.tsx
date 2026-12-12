@@ -12,6 +12,7 @@ import {
   Euro,
   FlaskConical,
   LayoutDashboard,
+  LogOut,
   Menu,
   MoreHorizontal,
   Pencil,
@@ -157,13 +158,20 @@ export function SubTrackr({ view }: { view: View }) {
             <p className="truncate text-xs font-bold">{store.displayName}</p>
             <p className="mt-1 text-[10px] text-muted-foreground">Espace personnel</p>
           </div>
-          <Link
-            to="/parametres"
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
             className="sidebar-label text-muted-foreground"
-            aria-label="Paramètres du compte"
+            aria-label="Se déconnecter"
+            title="Se déconnecter"
+            onClick={() => {
+              setCollapsed(true);
+              void store.signOut();
+            }}
           >
-            <MoreHorizontal size={18} />
-          </Link>
+            <LogOut size={18} />
+          </Button>
         </div>
       </aside>
       <div className="app-main">

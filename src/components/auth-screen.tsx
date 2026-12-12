@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { Wallet } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { authErrorMessage } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function AuthScreen() {
+  const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -19,14 +22,15 @@ export function AuthScreen() {
     setMessage(null);
     if (mode === "signin") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setMessage("E-mail ou mot de passe incorrect.");
+      if (error) setMessage(authErrorMessage(error));
+      else await navigate({ to: "/" });
     } else {
       const { data: res, error } = await supabase.auth.signUp({
         email,
         password,
         options: { emailRedirectTo: window.location.origin },
       });
-      if (error) setMessage("Inscription impossible : " + error.message);
+      if (error) setMessage(authErrorMessage(error));
       else if (!res.session)
         setMessage("Compte créé. Confirmez votre adresse via l’e-mail reçu, puis connectez-vous.");
     }
@@ -66,7 +70,11 @@ export function AuthScreen() {
               autoComplete={mode === "signin" ? "current-password" : "new-password"}
             />
           </div>
-          {message && <p className="text-xs text-muted-foreground">{message}</p>}
+          {message && (
+            <p role="alert" aria-live="polite" className="text-xs text-muted-foreground">
+              {message}
+            </p>
+          )}
           <Button type="submit" className="w-full" disabled={busy}>
             {mode === "signin" ? "Se connecter" : "S’inscrire"}
           </Button>
