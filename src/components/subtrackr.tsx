@@ -92,7 +92,7 @@ export function SubTrackr({ view }: { view: View }) {
       s.name.toLowerCase().includes(search.toLowerCase()) &&
       (category === "Toutes les catégories" || s.category === category),
   );
-  const recent = [...store.subscriptions].sort((a, b) => b.created.localeCompare(a.created));
+  const byRenewal = [...store.subscriptions].sort((a, b) => a.renewal.localeCompare(b.renewal));
   const collapseClass = desktopCollapsed ? "collapsed" : "";
   return (
     <div className={`app-shell ${collapseClass} ${collapsed ? "max-md:collapsed" : ""}`}>
@@ -271,19 +271,20 @@ export function SubTrackr({ view }: { view: View }) {
                   note="Projection sur 12 mois"
                 />
                 <Stat
-                  label="Abonnements actifs"
+                  label="Total des abonnements"
                   value={String(store.subscriptions.length).padStart(2, "0")}
                   icon={CreditCard}
                   note={`${new Set(store.subscriptions.map((s) => s.category)).size} catégories différentes`}
                 />
                 <Stat
-                  label="Prochains paiements"
-                  value={String(upcoming.filter((s) => daysUntil(s.renewal) <= 7).length).padStart(
-                    2,
-                    "0",
-                  )}
+                  label="Prochain renouvellement"
+                  value={upcoming[0] ? upcoming[0].name : "—"}
                   icon={CalendarDays}
-                  note="Dans les 7 prochains jours"
+                  note={
+                    upcoming[0]
+                      ? `${dateLabel(upcoming[0].renewal)} · ${money(upcoming[0].price, upcoming[0].currency)}`
+                      : "Aucun renouvellement prévu"
+                  }
                 />
               </div>
               <div className="mb-6 grid gap-5 xl:grid-cols-[1.7fr_1fr]">
@@ -360,9 +361,9 @@ export function SubTrackr({ view }: { view: View }) {
                 <section className="surface overflow-hidden">
                   <div className="flex items-center justify-between gap-2 p-5 md:p-6">
                     <div>
-                      <h2 className="text-sm font-bold">Abonnements récents</h2>
+                      <h2 className="text-sm font-bold">Mes abonnements</h2>
                       <p className="mt-1.5 text-[11px] text-muted-foreground">
-                        Les derniers ajouts à votre espace
+                        Vos abonnements, du prochain renouvellement au plus lointain
                       </p>
                     </div>
                     <Button asChild variant="ghost" size="sm">
@@ -372,7 +373,7 @@ export function SubTrackr({ view }: { view: View }) {
                     </Button>
                   </div>
                   <SubscriptionTable
-                    subscriptions={recent.slice(0, 4)}
+                    subscriptions={byRenewal.slice(0, 6)}
                     onEdit={setEditing}
                     onDelete={setDeleting}
                     compact
