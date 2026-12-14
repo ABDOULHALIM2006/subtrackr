@@ -6,13 +6,18 @@ export const categories = [
   "Productivité",
   "Autre",
 ] as const;
+export const frequencies = ["weekly", "monthly", "quarterly", "yearly"] as const;
+export type Frequency = (typeof frequencies)[number];
+export function isFrequency(v: unknown): v is Frequency {
+  return typeof v === "string" && (frequencies as readonly string[]).includes(v);
+}
 export type Subscription = {
   id: string;
   name: string;
   category: string;
   price: number;
   currency: string;
-  frequency: "weekly" | "monthly" | "yearly";
+  frequency: Frequency;
   renewal: string;
   description: string;
   created: string;
@@ -29,14 +34,14 @@ export type SubscriptionRow = {
   created_at: string | null;
 };
 export function fromRow(row: SubscriptionRow): Subscription {
-  const f = row.frequency;
+  const f: string = row.frequency;
   return {
     id: row.id,
     name: row.name,
     category: row.category,
     price: Number(row.price),
     currency: row.currency,
-    frequency: f === "weekly" || f === "yearly" ? f : "monthly",
+    frequency: isFrequency(f) ? f : "monthly",
     renewal: row.renewal_date,
     description: row.description ?? "",
     created: row.created_at ?? "",
@@ -54,13 +59,15 @@ export function toRow(s: Subscription, userId: string) {
     description: s.description,
   };
 }
-export const frequencyLabels = { weekly: "semaine", monthly: "mois", yearly: "an" };
+export const frequencyLabels = { weekly: "semaine", monthly: "mois", quarterly: "trimestre", yearly: "an" };
 export function monthlyPrice(s: Subscription) {
   return s.frequency === "weekly"
     ? (s.price * 52) / 12
     : s.frequency === "yearly"
       ? s.price / 12
-      : s.price;
+      : s.frequency === "quarterly"
+        ? s.price / 3
+        : s.price;
 }
 export function money(value: number, currency = "EUR") {
   return new Intl.NumberFormat("fr-FR", { style: "currency", currency }).format(value);

@@ -33,6 +33,7 @@ import {
   dateLabel,
   daysUntil,
   frequencyLabels,
+  isFrequency,
   money,
   monthlyPrice,
   type Subscription,
@@ -456,11 +457,14 @@ export function SubTrackr({ view }: { view: View }) {
                       </span>
                       <span>
                         Facturation{" "}
-                        {s.frequency === "yearly"
-                          ? "annuelle"
-                          : s.frequency === "weekly"
-                            ? "hebdomadaire"
-                            : "mensuelle"}
+                        {
+                          {
+                            weekly: "hebdomadaire",
+                            monthly: "mensuelle",
+                            quarterly: "trimestrielle",
+                            yearly: "annuelle",
+                          }[s.frequency]
+                        }
                       </span>
                     </div>
                   </div>
@@ -804,11 +808,14 @@ function SubscriptionForm({
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const name = String(data.get("name")).trim();
-    if (!name) return;
+    if (!name) return void toast.error("Indiquez le nom du service.");
     const price = Number(data.get("price"));
-    if (!Number.isFinite(price) || price <= 0) return;
+    if (!Number.isFinite(price) || price <= 0)
+      return void toast.error("Indiquez un prix supérieur à 0.");
     const frequency = data.get("frequency");
-    if (frequency !== "weekly" && frequency !== "monthly" && frequency !== "yearly") return;
+    if (!isFrequency(frequency)) return void toast.error("Choisissez une fréquence de paiement.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(data.get("renewal"))))
+      return void toast.error("Indiquez la date du prochain renouvellement.");
     const error = await save({
       id: item?.id ?? "",
       name,
@@ -839,17 +846,17 @@ function SubscriptionForm({
         <DialogDescription>Renseignez les détails de votre abonnement.</DialogDescription>
         <form key={item?.id ?? "new"} onSubmit={submit} className="mt-2 space-y-4">
           <label className="field">
-            Nom de l’abonnement
+            Nom du service
             <input
               name="name"
-              placeholder="Ex. Netflix"
+              placeholder="Ex. Netflix, Spotify…"
               defaultValue={item?.name}
               required
               maxLength={60}
               pattern=".*\S.*"
             />
           </label>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <label className="field">
               Catégorie
               <select name="category" defaultValue={item?.category ?? "Streaming"}>
@@ -863,11 +870,12 @@ function SubscriptionForm({
               <select name="frequency" defaultValue={item?.frequency ?? "monthly"}>
                 <option value="weekly">Hebdomadaire</option>
                 <option value="monthly">Mensuelle</option>
+                <option value="quarterly">Trimestrielle</option>
                 <option value="yearly">Annuelle</option>
               </select>
             </label>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <label className="field">
               Prix
               <input
@@ -897,7 +905,7 @@ function SubscriptionForm({
               type="date"
               name="renewal"
               required
-              defaultValue={item?.renewal ?? "2026-12-11"}
+              defaultValue={item?.renewal ?? new Date().toLocaleDateString("sv-SE")}
             />
           </label>
           <label className="field">
