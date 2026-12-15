@@ -377,7 +377,6 @@ export function SubTrackr({ view }: { view: View }) {
                     subscriptions={byRenewal.slice(0, 6)}
                     onEdit={setEditing}
                     onDelete={setDeleting}
-                    compact
                   />
                 </section>
                 <section className="surface p-5 md:p-6">
@@ -706,12 +705,10 @@ function SubscriptionTable({
   subscriptions,
   onEdit,
   onDelete,
-  compact = false,
 }: {
   subscriptions: Subscription[];
   onEdit: (s: Subscription) => void;
   onDelete: (s: Subscription) => void;
-  compact?: boolean;
 }) {
   return (
     <div className="overflow-x-auto">
@@ -766,17 +763,15 @@ function SubscriptionTable({
                   >
                     <Pencil size={14} />
                   </Button>
-                  {!compact && (
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label={`Supprimer ${s.name}`}
-                      title={`Supprimer ${s.name}`}
-                      onClick={() => onDelete(s)}
-                    >
-                      <Trash2 size={14} />
-                    </Button>
-                  )}
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Supprimer ${s.name}`}
+                    title={`Supprimer ${s.name}`}
+                    onClick={() => onDelete(s)}
+                  >
+                    <Trash2 size={14} />
+                  </Button>
                 </div>
               </td>
             </tr>
