@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { useLocation } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { fromRow, toRow, type Subscription } from "@/lib/subscriptions";
@@ -18,6 +19,7 @@ type Store = {
 const Context = createContext<Store | null>(null);
 
 export function SubscriptionProvider({ children }: { children: ReactNode }) {
+  const pathname = useLocation({ select: (location) => location.pathname });
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
@@ -56,6 +58,8 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     void load();
   }, [user, load]);
 
+  // The password reset page is opened from an e-mail link, with or without a session.
+  if (pathname === "/reset-password") return <>{children}</>;
   if (!ready) return null;
   if (!user) return <AuthScreen />;
 

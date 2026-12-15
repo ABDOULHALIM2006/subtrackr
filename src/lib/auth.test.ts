@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authErrorMessage } from "./auth";
+import { authErrorMessage, authLinkError, isRecoveryLink, passwordError } from "./auth";
 
 describe("Supabase authentication errors", () => {
   it("explains incorrect credentials", () => {
@@ -38,9 +38,38 @@ describe("Supabase authentication errors", () => {
     );
   });
 
-  it("explains that confirmation email delivery is temporarily limited", () => {
+  it("explains that email delivery is temporarily limited", () => {
     expect(authErrorMessage({ code: "over_email_send_rate_limit" })).toBe(
-      "L’envoi de l’e-mail de confirmation est temporairement limité. Réessayez plus tard.",
+      "L’envoi d’e-mails est temporairement limité. Réessayez plus tard.",
     );
+  });
+});
+
+describe("New password rules", () => {
+  it("refuses fewer than 8 characters", () => {
+    expect(passwordError("Abc123")).toContain("au moins 8 caractères");
+  });
+
+  it("requires a lowercase letter, an uppercase letter and a digit", () => {
+    expect(passwordError("ABCDEFG1")).toContain("minuscule");
+    expect(passwordError("abcdefg1")).toContain("majuscule");
+    expect(passwordError("Abcdefgh")).toContain("chiffre");
+  });
+
+  it("accepts 8 characters with a lowercase letter, an uppercase letter and a digit", () => {
+    expect(passwordError("Abcdefg1")).toBeNull();
+  });
+});
+
+describe("E-mail links", () => {
+  it("recognises a password recovery link", () => {
+    expect(isRecoveryLink("#access_token=abc&type=recovery")).toBe(true);
+    expect(isRecoveryLink("#access_token=abc&type=signup")).toBe(false);
+    expect(isRecoveryLink("")).toBe(false);
+  });
+
+  it("explains an expired link and stays silent without an error", () => {
+    expect(authLinkError("#error=access_denied&error_code=otp_expired")).toContain("expiré");
+    expect(authLinkError("#access_token=abc&type=signup")).toBeNull();
   });
 });
